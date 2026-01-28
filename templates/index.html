@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Industry Demand Prediction</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+
+</head>
+
+<body>
+    <div class="container">
+        <h2>Industry Demand Prediction System</h2>
+
+        {% if not result %}
+        <form action="/predict" method="post">
+            <select name="industry" required>
+                <option value="" disabled selected>Select Industry</option>
+                {% for item in industries %}
+                <option value="{{ item }}">{{ item }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Predict Demand</button>
+        </form>
+        {% endif %}
+
+        {% if result %}
+        {% if result.error %}
+        <p class="error">{{ result.error }}</p>
+        {% else %}
+        <div class="result">
+            <p><b>Industry:</b> {{ result.industry }}</p>
+            <p><b>Historical Demand:</b> {{ result.historical_pct }} %</p>
+            <p><b>Future Demand:</b> {{ result.future_pct }} %</p>
+            <p>
+                <b>Demand Change:</b>
+                {% if result.difference > 0 %}
+                <span style="color:green; font-weight: bold;">+{{ result.difference }}%</span>
+                {% elif result.difference < 0 %} <span style="color:#dc2626;">{{ result.difference }}%</span>
+                    {% else %}
+                    <span style="color:#2563eb;">0%</span>
+                    {% endif %}
+            </p>
+
+            <p>
+                <b>Trend:</b>
+                {% if result.future_pct > result.historical_pct %}
+                <span style="color: green; font-weight: bold;">Increasing 📈</span>
+                {% elif result.future_pct < result.historical_pct %} <span style="color: red; font-weight: bold;">
+                    Decreasing 📉</span>
+                    {% else %}
+                    <span style="color: blue; font-weight: bold;">Stable 📊</span>
+                    {% endif %}
+            </p>
+        </div>
+
+        <img src="{{ result.plot }}" alt="Demand Graph" style="width:100%; margin-top:20px; border-radius:12px;">
+
+        <p class="warning">
+            ⚠️ Prediction results are based on historical data and may not be 100% accurate.
+        </p>
+        {% endif %}
+        {% endif %}
+    </div>
+
+
+</body>
+
+</html>
